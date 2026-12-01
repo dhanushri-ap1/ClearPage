@@ -1,3 +1,5 @@
+import { getBackendApiUrl } from "@/lib/api/backend-url";
+
 const maxUploadBytes = 16 * 1024 * 1024;
 
 export async function POST(request: Request) {
@@ -8,11 +10,9 @@ export async function POST(request: Request) {
   if (Number(request.headers.get("content-length")) > maxUploadBytes) {
     return Response.json({ detail: "Choose a photo under 15 MB." }, { status: 413 });
   }
-  const api = (process.env.CLEARPAGE_API_URL || process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1").replace(/\/+$/, "");
-
   try {
     const form = await request.formData();
-    const result = await fetch(`${api}/intelligence/photo/analyze`, {
+    const result = await fetch(`${getBackendApiUrl()}/intelligence/photo/analyze`, {
       method: "POST",
       body: form,
       cache: "no-store",
